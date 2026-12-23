@@ -32,6 +32,16 @@ jobs:
           unzip -q project.zip -d src
           ls src
 
+      - name: Download Xray core (libv2ray.aar, arm64 only, no geo data)
+        run: |
+          mkdir -p src/app/libs /tmp/aar
+          curl -L --fail -o /tmp/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.22/libv2ray.aar
+          echo "6dd2e2a0d7a07713790b96109020667594db920153c5a0e924a7dbfa166330e0  /tmp/libv2ray.aar" | sha256sum -c -
+          cd /tmp/aar && unzip -q /tmp/libv2ray.aar
+          rm -rf assets jni/armeabi-v7a jni/x86 jni/x86_64
+          zip -q -r "$GITHUB_WORKSPACE/src/app/libs/libv2ray.aar" .
+          ls -lh "$GITHUB_WORKSPACE/src/app/libs/libv2ray.aar"
+
       - name: Build release APK
         working-directory: src
         env:
@@ -56,4 +66,4 @@ jobs:
         run: |
           gh release create "v${{ github.run_number }}" src/app/build/outputs/apk/release/*.apk \
             --title "MyVPN 1.0.${{ github.run_number }}" \
-            --notes "MyVPN 1.0.${{ github.run_number }} - SSH/Trojan/VMess/VLESS config manager. Tunnel engine in next step."
+            --notes "MyVPN 1.0.${{ github.run_number }} - SSH/Trojan/VMess/VLESS VPN with Xray core tunnel engine."
